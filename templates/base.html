@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CV Generator{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0F172A; --surface: #1E293B; --surface2: #273549;
+      --border: #334155; --accent: #3B82F6; --accent2: #6366F1;
+      --text: #F1F5F9; --muted: #94A3B8; --success: #10B981;
+      --danger: #EF4444; --radius: 12px; --radius-sm: 8px;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg);
+           color: var(--text); min-height: 100vh; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav { background: var(--surface); border-bottom: 1px solid var(--border);
+          padding: 0 2rem; display: flex; align-items: center; gap: 1rem; height: 60px; }
+    nav .brand { font-size: 1.25rem; font-weight: 700; color: var(--text);
+                  background: linear-gradient(135deg, var(--accent), var(--accent2));
+                  -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    nav .spacer { flex: 1; }
+    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1.1rem;
+           border-radius: var(--radius-sm); font-size: .875rem; font-weight: 500;
+           cursor: pointer; border: none; transition: all .15s; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: #2563EB; text-decoration: none; color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; text-decoration: none; color: white; }
+    .btn-danger  { background: var(--danger);  color: white; }
+    .btn-danger:hover  { background: #DC2626; text-decoration: none; color: white; }
+    .btn-ghost  { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); text-decoration: none; }
+    main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .badge { display: inline-block; padding: .2rem .6rem; border-radius: 99px; font-size: .75rem; font-weight: 600; }
+    .badge-blue   { background: #1D4ED8; color: #BFDBFE; }
+    .badge-purple { background: #5B21B6; color: #DDD6FE; }
+    .badge-green  { background: #065F46; color: #A7F3D0; }
+    .flash { padding: .8rem 1.2rem; border-radius: var(--radius-sm); margin-bottom: 1rem; }
+    .flash-error { background: #450A0A; border: 1px solid var(--danger); color: #FCA5A5; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <a href="/" class="brand">⚡ CV Generator</a>
+    <span class="spacer"></span>
+    <a href="/create/" class="btn btn-primary">+ New CV</a>
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

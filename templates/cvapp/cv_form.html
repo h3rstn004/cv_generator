@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} CV{% endblock %}
+{% block extra_css %}
+<style>
+  .form-section { margin-bottom: 2rem; }
+  .form-section h2 { font-size: 1rem; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1rem;
+    padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .field-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-full { grid-column: 1 / -1; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted);
+           text-transform: uppercase; letter-spacing:.04em; margin-bottom:.3rem; }
+  input[type=text], input[type=email], textarea, select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: .6rem .8rem; color: var(--text);
+    font-size: .9rem; font-family: inherit; transition: border-color .15s; }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--accent); }
+  textarea { resize: vertical; }
+
+  /* Template picker */
+  .template-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .template-card { position: relative; border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; cursor: pointer; transition: all .2s; }
+  .template-card:hover { border-color: var(--accent); }
+  .template-card input[type=radio] { position: absolute; opacity: 0; }
+  .template-card.selected { border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(99,102,241,.08)); }
+  .tpl-preview { height: 90px; border-radius: 6px; margin-bottom: .75rem; position: relative; overflow: hidden; }
+  .tpl-modern  { background: linear-gradient(90deg, #1E3A5F 38%, #EFF6FF 38%); }
+  .tpl-classic { background: linear-gradient(180deg, #4C1D95 22%, #F5F3FF 22%); }
+  .tpl-minimal { background: #ECFDF5; border: 1px solid #D1FAE5; }
+  .tpl-lines { position: absolute; bottom: 8px; left: 8px; right: 8px; }
+  .tpl-line { height: 5px; border-radius: 3px; margin-bottom: 4px; }
+  .check-icon { position: absolute; top: .6rem; right: .6rem; width: 20px; height: 20px;
+    background: var(--accent); border-radius: 50%; display: none; align-items: center;
+    justify-content: center; font-size: .65rem; }
+  .template-card.selected .check-icon { display: flex; }
+  .tpl-name { font-weight: 700; font-size: .95rem; margin-bottom: .2rem; }
+  .tpl-desc { font-size: .78rem; color: var(--muted); }
+
+  /* Formsets */
+  .formset-entry { background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1rem; margin-bottom: .75rem; position: relative; }
+  .formset-entry .remove-btn { position: absolute; top: .75rem; right: .75rem;
+    background: none; border: none; color: var(--danger); cursor: pointer;
+    font-size: 1rem; padding: .2rem .4rem; border-radius: 4px; }
+  .formset-entry .remove-btn:hover { background: rgba(239,68,68,.1); }
+  .add-btn { background: none; border: 1px dashed var(--border); color: var(--muted);
+    border-radius: var(--radius-sm); padding: .6rem 1rem; width: 100%;
+    cursor: pointer; font-size: .875rem; transition: all .15s; margin-top: .25rem; }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .errorlist { color: #FCA5A5; font-size: .8rem; margin-top: .3rem; list-style: none; }
+  .actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+</style>
+{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem; font-size:1.6rem; font-weight:700;">{{ action }} Your CV</h1>
+
+<form method="post" id="cv-form">
+{% csrf_token %}
+
+<!-- TEMPLATE SELECTION -->
+<div class="form-section card" style="margin-bottom:1.5rem;">
+  <h2>Choose a Template</h2>
+  <div class="template-cards" id="template-cards">
+    <label class="template-card selected" id="card-modern">
+      <input type="radio" name="template" value="modern" checked>
+      <span class="check-icon">✓</span>
+      <div class="tpl-preview tpl-modern">
+        <div class="tpl-lines">
+          <div class="tpl-line" style="background:#93C5FD;width:60%"></div>
+          <div class="tpl-line" style="background:rgba(255,255,255,.3);width:80%"></div>
+        </div>
+      </div>
+      <div class="tpl-name">Modern</div>
+      <div class="tpl-desc">Clean sidebar with blue accent</div>
+    </label>
+
+    <label class="template-card" id="card-classic">
+      <input type="radio" name="template" value="classic">
+      <span class="check-icon">✓</span>
+      <div class="tpl-preview tpl-classic">
+        <div class="tpl-lines">
+          <div class="tpl-line" style="background:#7C3AED;width:70%;margin:0 auto"></div>
+          <div class="tpl-line" style="background:#C4B5FD;width:50%;margin:0 auto"></div>
+        </div>
+      </div>
+      <div class="tpl-name">Classic</div>
+      <div class="tpl-desc">Two-column professional layout</div>
+    </label>
+
+    <label class="template-card" id="card-minimal">
+      <input type="radio" name="template" value="minimal">
+      <span class="check-icon">✓</span>
+      <div class="tpl-preview tpl-minimal">
+        <div class="tpl-lines">
+          <div class="tpl-line" style="background:#059669;width:40%"></div>
+          <div class="tpl-line" style="background:#6EE7B7;width:70%"></div>
+          <div class="tpl-line" style="background:#D1FAE5;width:60%"></div>
+        </div>
+      </div>
+      <div class="tpl-name">Minimal</div>
+      <div class="tpl-desc">Simple, typography-focused</div>
+    </label>
+  </div>
+</div>
+
+<!-- PERSONAL INFO -->
+<div class="form-section card" style="margin-bottom:1.5rem;">
+  <h2>Personal Information</h2>
+  <p style="font-size:.8rem; color:var(--muted); margin-bottom:1rem;">
+    Fields marked <span style="color:#F87171; font-weight:700;">*</span> are required.
+  </p>
+  <div class="field-grid">
+    <div>
+      <label>Full Name <span style="color:#F87171;">*</span></label>
+      {{ form.full_name }}
+      {% if form.full_name.errors %}<ul class="errorlist">{% for e in form.full_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label>Email <span style="color:#F87171;">*</span></label>
+      {{ form.email }}
+      {% if form.email.errors %}<ul class="errorlist">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label>Phone <span style="color:#F87171;">*</span></label>
+      {{ form.phone }}
+      {% if form.phone.errors %}<ul class="errorlist">{% for e in form.phone.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label>Location</label>
+      {{ form.location }}
+    </div>
+    <div>
+      <label>LinkedIn</label>
+      {{ form.linkedin }}
+    </div>
+    <div>
+      <label>Website</label>
+      {{ form.website }}
+    </div>
+    <div class="field-full">
+      <label>Professional Summary <span style="color:#F87171;">*</span></label>
+      {{ form.summary }}
+      {% if form.summary.errors %}<ul class="errorlist">{% for e in form.summary.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div class="form-section card" style="margin-bottom:1.5rem;">
+  <h2>Work Experience</h2>
+  {{ exp_fs.management_form }}
+  <div id="exp-container">
+  {% for ef in exp_fs %}
+  <div class="formset-entry">
+    {% for hidden in ef.hidden_fields %}{{ hidden }}{% endfor %}
+    <button type="button" class="remove-btn" onclick="removeEntry(this, 'exp')">✕</button>
+    <div class="field-grid">
+      <div><label>Job Title</label>{{ ef.job_title }}</div>
+      <div><label>Company</label>{{ ef.company }}</div>
+      <div><label>Start Date</label>{{ ef.start_date }}</div>
+      <div><label>End Date</label>{{ ef.end_date }}</div>
+      <div class="field-full"><label>Description</label>{{ ef.description }}</div>
+    </div>
+    <div style="display:none">{{ ef.DELETE }}</div>
+  </div>
+  {% endfor %}
+  </div>
+  <button type="button" class="add-btn" onclick="addEntry('exp')">+ Add Experience</button>
+</div>
+
+<!-- EDUCATION -->
+<div class="form-section card" style="margin-bottom:1.5rem;">
+  <h2>Education</h2>
+  {{ edu_fs.management_form }}
+  <div id="edu-container">
+  {% for ef in edu_fs %}
+  <div class="formset-entry">
+    {% for hidden in ef.hidden_fields %}{{ hidden }}{% endfor %}
+    <button type="button" class="remove-btn" onclick="removeEntry(this, 'edu')">✕</button>
+    <div class="field-grid">
+      <div><label>Degree</label>{{ ef.degree }}</div>
+      <div><label>Institution</label>{{ ef.institution }}</div>
+      <div><label>Start Year</label>{{ ef.start_date }}</div>
+      <div><label>End Year</label>{{ ef.end_date }}</div>
+      <div class="field-full"><label>Description</label>{{ ef.description }}</div>
+    </div>
+    <div style="display:none">{{ ef.DELETE }}</div>
+  </div>
+  {% endfor %}
+  </div>
+  <button type="button" class="add-btn" onclick="addEntry('edu')">+ Add Education</button>
+</div>
+
+<!-- SKILLS -->
+<div class="form-section card" style="margin-bottom:1.5rem;">
+  <h2>Skills</h2>
+  {{ sk_fs.management_form }}
+  <div id="sk-container">
+  {% for sf in sk_fs %}
+  <div class="formset-entry">
+    {% for hidden in sf.hidden_fields %}{{ hidden }}{% endfor %}
+    <button type="button" class="remove-btn" onclick="removeEntry(this, 'sk')">✕</button>
+    <div class="field-grid cols3">
+      <div style="grid-column:span 2"><label>Skill Name</label>{{ sf.name }}</div>
+      <div><label>Level</label>{{ sf.level }}</div>
+    </div>
+    <div style="display:none">{{ sf.DELETE }}</div>
+  </div>
+  {% endfor %}
+  </div>
+  <button type="button" class="add-btn" onclick="addEntry('sk')">+ Add Skill</button>
+</div>
+
+<div class="actions">
+  <a href="/" class="btn btn-ghost">Cancel</a>
+  <button type="submit" class="btn btn-primary" style="padding:.65rem 2rem; font-size:1rem;">
+    💾 Save & Preview
+  </button>
+</div>
+</form>
+
+<script>
+// Template card selection
+(function () {
+  const cards = document.querySelectorAll('.template-card');
+  const saved = "{{ form.template.value|default:'modern' }}";
+  cards.forEach(card => {
+    const val = card.querySelector('input[type=radio]').value;
+    if (saved) { card.classList.toggle('selected', val === saved); card.querySelector('input[type=radio]').checked = (val === saved); }
+  });
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      cards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      card.querySelector('input[type=radio]').checked = true;
+    });
+  });
+})();
+
+// Dynamic formsets
+const prefixCounts = {
+  exp: {{ exp_fs.total_form_count }},
+  edu: {{ edu_fs.total_form_count }},
+  sk:  {{ sk_fs.total_form_count }},
+};
+
+const emptyForms = {};
+function captureEmpty(prefix) {
+  const container = document.getElementById(prefix + '-container');
+  if (container.children.length > 0) {
+    const clone = container.children[0].cloneNode(true);
+    clone.querySelectorAll('input:not([type=hidden]),textarea,select').forEach(el => el.value = '');
+    emptyForms[prefix] = clone.outerHTML;
+  }
+}
+['exp','edu','sk'].forEach(captureEmpty);
+
+function addEntry(prefix) {
+  const container = document.getElementById(prefix + '-container');
+  const idx = prefixCounts[prefix]++;
+  const html = emptyForms[prefix].replace(/__prefix__/g, idx).replace(new RegExp(prefix + '-0-', 'g'), prefix + '-' + idx + '-');
+  container.insertAdjacentHTML('beforeend', html);
+  document.getElementById('id_' + prefix + '-TOTAL_FORMS').value = prefixCounts[prefix];
+}
+
+function removeEntry(btn, prefix) {
+  const entry = btn.closest('.formset-entry');
+  const del = entry.querySelector('input[name$="-DELETE"]');
+  if (del) { del.checked = true; entry.style.opacity = '.3'; entry.style.pointerEvents = 'none'; }
+  else { entry.remove(); prefixCounts[prefix]--; document.getElementById('id_' + prefix + '-TOTAL_FORMS').value = prefixCounts[prefix]; }
+}
+</script>
+{% endblock %}

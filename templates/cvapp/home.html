@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}CV Generator – Home{% endblock %}
+{% block content %}
+<div style="text-align:center; padding: 3rem 0 2rem;">
+  <h1 style="font-size:2.5rem; font-weight:800; margin-bottom:.5rem;">
+    Build Your Perfect <span style="background: linear-gradient(135deg,#3B82F6,#6366F1);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;">CV</span>
+  </h1>
+  <p style="color:var(--muted); font-size:1.1rem; margin-bottom:2rem;">
+    Fill in your details, pick a template, and download a polished PDF in seconds.
+  </p>
+  <a href="/create/" class="btn btn-primary" style="font-size:1rem; padding:.75rem 2rem;">
+    ✨ Create New CV
+  </a>
+</div>
+
+{% if cvs %}
+<h2 style="margin: 2rem 0 1rem; font-size:1.1rem; color:var(--muted);">Recent CVs</h2>
+<div style="display:grid; gap:.75rem;">
+{% for cv in cvs %}
+<div class="card" style="display:flex; align-items:center; gap:1rem;">
+  <div style="flex:1;">
+    <span style="font-weight:700;">{{ cv.full_name }}</span>
+    <span style="color:var(--muted); font-size:.85rem; margin-left:.5rem;">{{ cv.email }}</span>
+  </div>
+  {% if cv.template == 'modern' %}<span class="badge badge-blue">Modern</span>
+  {% elif cv.template == 'classic' %}<span class="badge badge-purple">Classic</span>
+  {% else %}<span class="badge badge-green">Minimal</span>{% endif %}
+  <span style="color:var(--muted); font-size:.8rem;">{{ cv.created_at|date:"M d, Y" }}</span>
+  <a href="/cv/{{ cv.pk }}/" class="btn btn-ghost" style="padding:.35rem .8rem;">View</a>
+  <a href="/cv/{{ cv.pk }}/download/" class="btn btn-success" style="padding:.35rem .8rem;">⬇ PDF</a>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
